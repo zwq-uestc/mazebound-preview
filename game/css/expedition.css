@@ -42,7 +42,7 @@ body.in-game #screen{position:fixed;inset:0;overflow:hidden;padding:0!important;
   text-shadow:0 0 16px rgba(255,210,63,.55)}
 .exp-logo small{display:block;margin-top:4px;font-size:12.5px;letter-spacing:.06em;color:#EDE9FE}
 .exp-tabs{position:absolute;left:408px;top:13px;display:flex;gap:7px}
-.exp-tab{display:flex;align-items:center;gap:7px;height:42px;padding:0 19px;border-radius:20px;
+.exp-tab{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:20px;
   border:1.5px solid rgba(255,210,63,.5);background:linear-gradient(180deg,rgba(22,54,94,.92),rgba(9,24,48,.94));
   font-size:15px;letter-spacing:.1em;color:#FFF7E6;white-space:nowrap}
 .exp-tab.active{border-color:#2DD4BF;color:#A7F3EA;box-shadow:0 0 16px rgba(45,212,191,.65),inset 0 0 14px rgba(45,212,191,.3)}
