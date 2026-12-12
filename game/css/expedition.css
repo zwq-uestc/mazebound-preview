@@ -276,3 +276,14 @@ body:not(.in-game) .grid.cols2>.world-card:nth-child(5)::after{background-image:
 body:not(.in-game) .grid.cols2>.world-card:nth-child(6)::after{background-image:url(../assets/crop-shrine.jpg)}
 body:not(.in-game) .grid.cols2>.world-card:nth-child(7)::after{background-image:url(../assets/crop-portal.jpg)}
 body:not(.in-game) .grid.cols2>.world-card:nth-child(8)::after{background-image:url(../assets/crop-globe.jpg)}
+body:not(.in-game) .codex-layout>.panel{position:relative;overflow:hidden}
+body:not(.in-game) .codex-layout>.panel::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.3;
+  background:url(../assets/art-2.jpg) center 70%/cover;
+  -webkit-mask-image:linear-gradient(180deg,transparent 42%,#000 88%);
+          mask-image:linear-gradient(180deg,transparent 42%,#000 88%)}
+body:not(.in-game) .talent-branch h3,body:not(.in-game) .branch-head{
+  display:inline-block;padding:3px 16px 3px 10px;border-radius:5px 16px 16px 5px;
+  background:linear-gradient(90deg,rgba(138,111,69,.95),rgba(198,154,80,.9));color:#1E0A45}
+.exp-stage::after{content:'✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧';position:absolute;top:64px;left:0;right:0;text-align:center;
+  color:rgba(255,233,176,.55);font-size:15px;letter-spacing:118px;pointer-events:none;z-index:1;
+  text-shadow:0 0 12px rgba(255,210,63,.8)}
