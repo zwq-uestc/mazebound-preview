@@ -451,7 +451,7 @@ function drawWallTile(ctx, sx, sy, tile, world, x, y, belowOpen, echo, ghost) {
   ctx.fillRect(sx, sy + tile - lift, tile + 1, lift + 1);
   // top face
   const topGrad = ctx.createLinearGradient(sx, sy - lift, sx, sy + tile - lift);
-  topGrad.addColorStop(0, '#16A34A');
+  topGrad.addColorStop(0, '#15803D');
   topGrad.addColorStop(1, '#14532D');
   ctx.fillStyle = topGrad;
   ctx.fillRect(sx, sy - lift + tile * 0.34, tile + 1, tile - tile * 0.34 + 1);
