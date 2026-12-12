@@ -237,3 +237,42 @@ body.in-game #screen{position:fixed;inset:0;overflow:hidden;padding:0!important;
 
 .exp-right,.exp-pathfinder,.exp-shrine,.exp-menu{z-index:3}
 .exp-worlds .count{margin-left:8px}
+
+/* ---- Other screens: same spec as expedition design ---- */
+body:not(.in-game){
+  background:
+    radial-gradient(1100px 620px at 18% -8%,rgba(255,93,207,.30),transparent 60%),
+    radial-gradient(1000px 700px at 88% 6%,rgba(124,58,237,.42),transparent 62%),
+    radial-gradient(900px 640px at 55% 112%,rgba(255,93,143,.24),transparent 60%),
+    radial-gradient(760px 560px at 4% 92%,rgba(45,212,191,.18),transparent 60%),
+    linear-gradient(180deg,#1B0B3D 0%,#240B4E 46%,#160A36 100%)}
+body:not(.in-game) #topbar{background:linear-gradient(180deg,rgba(36,11,78,.94),rgba(27,11,61,.9));
+  border-bottom:1px solid rgba(255,210,63,.45);box-shadow:0 2px 18px rgba(255,93,207,.18)}
+body:not(.in-game) #sidenav{background:linear-gradient(180deg,rgba(27,11,61,.88),rgba(22,10,54,.92));
+  border-right:1px solid rgba(255,210,63,.35)}
+body:not(.in-game) .panel{
+  background:
+    radial-gradient(340px 200px at 88% -10%,rgba(255,93,207,.16),transparent 62%),
+    radial-gradient(300px 220px at 4% 110%,rgba(45,212,191,.12),transparent 62%),
+    linear-gradient(165deg,rgba(38,16,84,.94),rgba(24,10,56,.96));
+  border:1px solid rgba(255,210,63,.5);border-radius:20px;
+  box-shadow:0 0 20px rgba(124,58,237,.28),inset 0 0 0 3px rgba(198,154,80,.22),inset 0 1px 0 rgba(255,233,176,.3)}
+body:not(.in-game) .screen-head h2{
+  display:inline-block;padding:6px 26px 6px 16px;border-radius:6px 22px 22px 6px;
+  background:linear-gradient(90deg,rgba(138,111,69,.96),rgba(198,154,80,.92) 55%,rgba(138,111,69,.88));
+  color:#1E0A45;text-shadow:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+body:not(.in-game) .relic-card .glyph,body:not(.in-game) .talent-card .glyph{width:84px;height:84px}
+body:not(.in-game) .world-card{min-height:300px}
+body:not(.in-game) .world-card{position:relative}
+body:not(.in-game) .world-card::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.34;
+  background-size:cover;background-position:center 62%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 30%,#000 78%);
+          mask-image:linear-gradient(180deg,transparent 30%,#000 78%)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(1)::after{background-image:url(../assets/art-0.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(2)::after{background-image:url(../assets/art-1.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(3)::after{background-image:url(../assets/art-2.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(4)::after{background-image:url(../assets/crop-fall-l.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(5)::after{background-image:url(../assets/art-4.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(6)::after{background-image:url(../assets/crop-shrine.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(7)::after{background-image:url(../assets/crop-portal.jpg)}
+body:not(.in-game) .grid.cols2>.world-card:nth-child(8)::after{background-image:url(../assets/crop-globe.jpg)}
