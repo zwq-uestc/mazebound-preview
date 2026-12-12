@@ -1125,7 +1125,9 @@ MB.UI = (function () {
               '</div></section>' +
             '<section class="panel"><h3>' + icon('gear') + 'Mechanism State</h3>' +
               '<div class="mech-grid" id="hud-mech-grid"></div><div id="hud-mech"></div></section>' +
-            '<section class="panel"><h3>' + icon('bag') + 'Backpack</h3><div id="hud-bag"></div></section>' +
+            '<section class="panel"><h3>' + icon('bag') + 'Backpack</h3><div id="hud-bag"></div>' +
+              '<p class="extra-text">Compass, lantern, repair kit, trap, chalk and atlas ride in the hotbar below. ' +
+              'Keys, runes and relics found in the maze are carried here until the exit.</p></section>' +
             '<section class="panel"><h3>' + icon('list') + 'Expedition Log</h3>' +
               '<div class="log-list" id="hud-log"></div>' +
               '<p class="extra-text">Every key, gate, secret and sighting is written here. ' +
