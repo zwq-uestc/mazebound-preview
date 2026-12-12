@@ -314,7 +314,7 @@ MB.Particles = {
 
 function drawFloorTile(ctx, sx, sy, tile, world, x, y, echo) {
   const h = MB.tileHash(x, y, 7);
-  ctx.fillStyle = shade(h < 0.5 ? world.floor : world.floorAlt, 46);
+  ctx.fillStyle = shade(h < 0.5 ? '#14532D' : '#166534', 22);
   if (echo) ctx.fillStyle = shade(world.floor, 26);
   ctx.fillRect(sx, sy, tile + 1, tile + 1);
   // warm centre glow marks walkable ground
@@ -432,12 +432,12 @@ function drawWallTile(ctx, sx, sy, tile, world, x, y, belowOpen, echo, ghost) {
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.32;
   // front face — walls are far darker than walkable floor, unmistakably solid
-  ctx.fillStyle = shade(world.wallFace, echo ? -34 : -46);
+  ctx.fillStyle = '#14532D';
   ctx.fillRect(sx, sy + tile - lift, tile + 1, lift + 1);
   // top face
   const topGrad = ctx.createLinearGradient(sx, sy - lift, sx, sy + tile - lift);
-  topGrad.addColorStop(0, shade(world.wallTop, -16 + h * 12));
-  topGrad.addColorStop(1, shade(world.wallTop, -38));
+  topGrad.addColorStop(0, '#22C55E');
+  topGrad.addColorStop(1, '#15803D');
   ctx.fillStyle = topGrad;
   ctx.fillRect(sx, sy - lift + tile * 0.34, tile + 1, tile - tile * 0.34 + 1);
   // diagonal hatch on the top face: blocked, do not walk
@@ -916,7 +916,7 @@ MB.RenderMaze = function (canvas, run, time) {
       // unknown ground is patterned, never blank: cartographer's hatch,
       // world-tinted mist, colourful motes and faint landmark silhouettes
       const uh = MB.tileHash(x, y, 55);
-      ctx.fillStyle = echo ? '#1D1440' : shade(world.fog, 26 + Math.floor(uh * 22));
+      ctx.fillStyle = echo ? '#4C1D95' : shade('#0F2A3A', 8 + Math.floor(uh * 18));
       ctx.fillRect(sx, sy, tile + 1, tile + 1);
       ctx.strokeStyle = 'rgba(132,150,170,.14)'; ctx.lineWidth = 1;
       ctx.strokeRect(sx + 0.5, sy + 0.5, tile - 1, tile - 1);

@@ -1166,7 +1166,7 @@ MB.UI = (function () {
             '<span class="strip-keys"><kbd class="key">WASD</kbd> move · click ground to walk · ' +
             '<kbd class="key">Space</kbd> phase · <kbd class="key">E</kbd> interact · ' +
             '<kbd class="key">Q</kbd> scan · <kbd class="key">H</kbd> hint · ' +
-            '<kbd class="key">M</kbd> map · <kbd class="key">+/−</kbd> zoom · <kbd class="key">F</kbd> centre</span>' +
+            '<kbd class="key">M</kbd> map · <kbd class="key">F</kbd> centre</span>' +
           '</div>' +
           '<div class="hotbar" id="hud-hotbar"></div>' +
         '</footer>' +
