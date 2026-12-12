@@ -313,3 +313,15 @@ body:not(.in-game) .empty-state,body:not(.in-game) .empty{
 .exp-tab.active{box-shadow:0 0 18px rgba(45,212,191,.55),inset 0 0 14px rgba(45,212,191,.35)}
 .exp-res{box-shadow:0 0 12px rgba(255,210,63,.22),inset 0 1px 0 rgba(255,233,176,.35)}
 .exp-stat .ic,.exp-stat svg{filter:drop-shadow(0 0 6px rgba(255,210,63,.8))}
+/* strict glow pass: match design light intensity */
+.exp-stage{background:
+  radial-gradient(900px 520px at 16% 2%,rgba(255,93,207,.42),transparent 60%),
+  radial-gradient(980px 620px at 86% 0%,rgba(124,58,237,.55),transparent 62%),
+  radial-gradient(860px 560px at 50% 108%,rgba(255,93,143,.36),transparent 60%),
+  radial-gradient(700px 520px at 2% 88%,rgba(45,212,191,.26),transparent 60%),
+  linear-gradient(180deg,#1B0B3D,#240B4E 46%,#160A36)}
+.exp-panel{box-shadow:0 0 34px rgba(255,93,207,.30),0 0 18px rgba(45,212,191,.22),
+  inset 0 0 0 3px rgba(198,154,80,.4),inset 0 0 34px rgba(124,58,237,.28),inset 0 1px 0 rgba(255,233,176,.5)}
+.exp-status{box-shadow:0 0 40px rgba(255,210,63,.30),inset 0 0 30px rgba(124,58,237,.4)}
+.exp-island{filter:drop-shadow(0 0 34px rgba(255,93,207,.45))}
+.exp-logo{text-shadow:0 0 18px rgba(255,210,63,.75)}
