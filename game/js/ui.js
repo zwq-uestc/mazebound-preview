@@ -1046,6 +1046,16 @@ MB.UI = (function () {
           '<span style="color:' + run.world.accent + '">' + icon('atlas', run.world.accent, 30) + '</span>' +
           '<div class="hud-title"><h2>' + esc(run.title) + '</h2><p>' + esc(run.subtitle) +
             ' · ' + run.cfg.difficulty.name + ' · seed ' + esc(run.cfg.seed) + '</p></div>' +
+          '<div class="hud-head-chips">' +
+            [['door','#FFE9B0',run.world.name],['gem','#FF8FA3',Object.keys(save.relics).length+'/'+MB.RELICS.length+' relics'],
+             ['trophy','#FFD166',Object.keys(save.achievements).length+'/'+MB.ACHIEVEMENTS.length+' honours'],
+             ['atlas','#E8C98A',save.resources.shards+'/'+MB.WORLDS.length+' shards'],
+             ['star','#FFE9B0',MB.totalStars(save)+'/144 stars'],
+             ['coin','#FFD166',save.resources.gold+' gold'],['gem','#58D6D0',save.resources.crystals+' crystals'],
+             ['compass','#7BC47F','Explorer Lv.'+save.level],['phase','#9C7CFF','Space = phase shift'],
+             ['map','#58A6D6',run.maze.w+'×'+run.maze.h+' maze']]
+            .map(function(l){return '<span class="strip-chip" style="color:'+l[1]+'">'+icon(l[0],l[1],15)+esc(l[2])+'</span>';}).join('') +
+          '</div>' +
           '<div class="hud-stats">' +
             hudStat('Time', 'hud-time', '00:00') + hudStat('Steps', 'hud-steps', '0') +
             hudStat('Score', 'hud-score', '0') + hudStat('Explored', 'hud-explore', '0%') +
