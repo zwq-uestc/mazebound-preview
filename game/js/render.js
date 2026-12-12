@@ -932,8 +932,8 @@ MB.RenderMaze = function (canvas, run, time) {
         1.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
-      if (uh < 0.3) {
-        ctx.fillStyle = 'rgba(201,184,255,.30)';
+      if (uh < 0.85) {
+        ctx.fillStyle = 'rgba(201,184,255,.42)';
         ctx.font = Math.round(tile * 0.42) + 'px Georgia,serif'; ctx.textAlign = 'center';
         ctx.fillText(['✦', '◆', '✿', '☾', '✧'][Math.floor(uh * 40) % 5],
           sx + tile / 2, sy + tile * 0.68);
