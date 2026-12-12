@@ -1020,8 +1020,8 @@ MB.RenderMaze = function (canvas, run, time) {
   }
   // golden light-path through explored walkable ground (design motif)
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,224,130,.95)'; ctx.lineWidth = Math.max(2.6, tile * 0.1);
-  ctx.shadowColor = 'rgba(255,210,63,.95)'; ctx.shadowBlur = tile * 0.5;
+  ctx.strokeStyle = 'rgba(255,236,170,1)'; ctx.lineWidth = Math.max(3.4, tile * 0.14);
+  ctx.shadowColor = 'rgba(255,210,63,.95)'; ctx.shadowBlur = tile * 0.8;
   ctx.lineCap = 'round';
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const k = x + ',' + y;
