@@ -2414,6 +2414,7 @@ MB.UI = (function () {
     if (shot === 'talents') { show('talents'); return; }
     if (shot === 'campaign') { show('campaign'); return; }
     if (shot === 'codex') { codexSel.cat = 'enemies'; show('codex'); return; }
+    if (['workshop','records','achievements','character','settings','help','atlas'].indexOf(shot) >= 0) { show(shot); return; }
     if (['frost', 'ember', 'astral', 'abyssal'].indexOf(shot) >= 0) {
       MB.G.save.skin = shot;
       MB.startRun('campaign', { levelId: shot + '-4' });
