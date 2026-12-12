@@ -1171,6 +1171,10 @@ MB.UI = (function () {
         '<div class="exp-run-rows" id="extra-run"></div></section>' +
       '<section class="exp-panel exp-bottom exp-backpack"><h3>BACKPACK (' + bagTotal + '/96)</h3>' +
         '<div class="exp-bag-grid" id="hud-bag"></div></section>' +
+      '<img class="exp-vine exp-vine-l" src="assets/crop-vine-l.jpg" alt="">' +
+      '<img class="exp-vine exp-vine-r" src="assets/crop-vine-r.jpg" alt="">' +
+      '<img class="exp-isle exp-isle-l" src="assets/crop-isle-l.jpg" alt="">' +
+      '<img class="exp-isle exp-isle-r" src="assets/crop-isle-r.jpg" alt="">' +
       '<img class="exp-fall exp-fall-l" src="assets/crop-fall-l.jpg" alt="">' +
       '<img class="exp-fall exp-fall-r" src="assets/crop-fall-r.jpg" alt="">' +
       '<img class="exp-flowers-mid" src="assets/crop-flowers-mid.jpg" alt="">' +
