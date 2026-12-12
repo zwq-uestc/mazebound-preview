@@ -916,7 +916,7 @@ MB.RenderMaze = function (canvas, run, time) {
       // unknown ground is patterned, never blank: cartographer's hatch,
       // world-tinted mist, colourful motes and faint landmark silhouettes
       const uh = MB.tileHash(x, y, 55);
-      ctx.fillStyle = echo ? '#120B26' : shade(world.fog, 10 + Math.floor(uh * 14));
+      ctx.fillStyle = echo ? '#1D1440' : shade(world.fog, 26 + Math.floor(uh * 22));
       ctx.fillRect(sx, sy, tile + 1, tile + 1);
       ctx.strokeStyle = 'rgba(132,150,170,.14)'; ctx.lineWidth = 1;
       ctx.strokeRect(sx + 0.5, sy + 0.5, tile - 1, tile - 1);
