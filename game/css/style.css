@@ -821,3 +821,18 @@ body{font-size:calc(13px * var(--font-scale))}
   .hud-bottom{overflow:hidden;min-height:0}
   .ability-btn,.hotbar-btn{min-height:0;height:62px;overflow:hidden}
 }
+.nav-foot{padding:6px 8px}
+.nav-foot .world-chip{font-size:10px;padding:2px 5px}
+.hud-side{gap:6px}
+.hud-side .panel{flex-shrink:1;min-height:0;overflow:hidden}
+.mech-grid{gap:4px}
+#atlas-canvas{width:100%}
+.lobby-center{background:
+ radial-gradient(circle at 18% 30%,rgba(88,214,208,.14),transparent 22%),
+ radial-gradient(circle at 82% 24%,rgba(156,124,255,.16),transparent 24%),
+ radial-gradient(circle at 50% 82%,rgba(205,166,107,.12),transparent 30%),
+ radial-gradient(rgba(229,233,240,.35) 1px,transparent 1.4px),
+ radial-gradient(rgba(88,214,208,.3) 1px,transparent 1.4px),
+ #0B1320;
+ background-size:auto,auto,auto,46px 46px,73px 73px,auto;
+ background-position:0 0,0 0,0 0,0 0,23px 31px,0 0}
