@@ -1122,7 +1122,7 @@ MB.updateRun = function (run, dt) {
   // camera
   const canvas = document.getElementById('maze-canvas');
   if (canvas) {
-    run.tileSize = Math.max(42, Math.min(168, canvas.height / 5.0)) * run.zoom;
+    run.tileSize = Math.max(56, Math.min(230, canvas.height / 3.6)) * run.zoom;
     const viewW = canvas.width / run.tileSize, viewH = canvas.height / run.tileSize;
     const targetX = save.settings.cameraFollow ? p.px + 0.5 - viewW / 2 : run.cam.x;
     const targetY = save.settings.cameraFollow ? p.py + 0.5 - viewH / 2 : run.cam.y;

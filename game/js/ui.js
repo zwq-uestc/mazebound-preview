@@ -1181,7 +1181,11 @@ MB.UI = (function () {
                 Math.round(done / 6 * 100) + '%;background:' + w.accent + '"></i></span>' +
                 '<b>' + done + '/6</b></div>';
             }).join('') +
-            '<p class="extra-text">One shard per world. Eight shards open the Eternal Door.</p></section>' +
+            '<p class="extra-text">One shard per world. Eight shards open the Eternal Door. ' +
+            'Each world teaches a new law: phase walls in the ruins, timed gates in the citadel, ' +
+            'ice in the vault, floodwater in the depths, darkness in the archive, rotation in the ' +
+            'observatory, living hedges in the garden, and every law at once in the nexus. ' +
+            'Clear all six levels of a world to claim its shard and face its guardian.</p></section>' +
           // Column 2: big-number collection grid, large icons
           '<section class="panel extra-col"><h3>' + icon('gem') + 'Collection</h3>' +
             '<div class="big-grid">' +
@@ -1203,7 +1207,10 @@ MB.UI = (function () {
           '<section class="panel extra-col"><h3>' + icon('compass') + 'This Run</h3>' +
             '<div id="extra-run"></div>' +
             '<p class="extra-text">Scored on speed, secrets and a clean escape. ' +
-            'Stability drains as the maze shifts; sanctuaries restore it.</p></section>' +
+            'Stability drains as the maze shifts; sanctuaries restore it. ' +
+            'Steps, time, score, gold and crystals update live as you move. ' +
+            'A clean escape with no damage and every secret found earns the full ' +
+            'three stars; hints and markers cost score but never block the exit.</p></section>' +
           // Column 4: mixed-size mechanism mosaic + names
           '<section class="panel extra-col"><h3>' + icon('spark') + 'Mechanisms</h3>' +
             '<div class="mosaic">' +

@@ -335,7 +335,7 @@ function drawFloorTile(ctx, sx, sy, tile, world, x, y, echo) {
   // scattered decor (deterministic, world-flavoured)
   const dh = MB.tileHash(x, y, 31);
   // colourful inlay gems sprinkled on many tiles
-  if (dh > 0.55 && dh < 0.8) {
+  if (dh > 0.2) {
     const gemCols = ['#FF8FA3', '#58D6D0', '#E8C98A', '#9C7CFF', '#7BC47F', '#FF9A5C'];
     ctx.fillStyle = gemCols[Math.floor(dh * 40) % gemCols.length];
     ctx.globalAlpha = 0.5;
@@ -345,7 +345,7 @@ function drawFloorTile(ctx, sx, sy, tile, world, x, y, echo) {
     ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
   }
-  if (dh < 0.42) {
+  if (dh < 0.92) {
     const cx = sx + tile * (0.25 + dh * 3 % 0.5), cy = sy + tile * 0.72;
     ctx.save(); ctx.translate(cx, cy);
     if (world.id === 'verdant') {
