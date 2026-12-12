@@ -287,3 +287,8 @@ body:not(.in-game) .talent-branch h3,body:not(.in-game) .branch-head{
 .exp-stage::after{content:'✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧';position:absolute;top:64px;left:0;right:0;text-align:center;
   color:rgba(255,233,176,.55);font-size:15px;letter-spacing:118px;pointer-events:none;z-index:1;
   text-shadow:0 0 12px rgba(255,210,63,.8)}
+body:not(.in-game)::after{content:'';position:fixed;left:222px;right:0;bottom:0;height:120px;pointer-events:none;z-index:0;opacity:.85;
+  background:url(../assets/crop-flowers-mid.jpg) center bottom/cover;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 62%);
+          mask-image:linear-gradient(180deg,transparent,#000 62%)}
+body:not(.in-game) #app{position:relative;z-index:1}
