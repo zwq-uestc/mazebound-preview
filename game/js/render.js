@@ -660,14 +660,15 @@ function drawMechanism(ctx, sx, sy, tile, run, x, y, time) {
     }
     case T.EXIT: {
       const open = run.exitOpen();
-      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, tile * 0.62);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, tile * 0.95);
       g.addColorStop(0, open ? 'rgba(255,233,176,.95)' : 'rgba(120,130,150,.5)');
       g.addColorStop(0.55, open ? 'rgba(232,201,138,.45)' : 'rgba(90,100,120,.22)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, tile * 0.62, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = open ? '#E8C98A' : '#7A8698'; ctx.lineWidth = 3;
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, tile * 0.95, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.shadowColor = 'rgba(255,210,63,.95)'; ctx.shadowBlur = tile * 0.4;
+      ctx.strokeStyle = open ? '#FFD23F' : '#7A8698'; ctx.lineWidth = 4.4;
       ctx.beginPath(); ctx.moveTo(-tile * 0.3, tile * 0.46); ctx.lineTo(-tile * 0.3, -tile * 0.18);
-      ctx.quadraticCurveTo(0, -tile * 0.52, tile * 0.3, -tile * 0.18); ctx.lineTo(tile * 0.3, tile * 0.46); ctx.stroke();
+      ctx.quadraticCurveTo(0, -tile * 0.52, tile * 0.3, -tile * 0.18); ctx.lineTo(tile * 0.3, tile * 0.46); ctx.stroke(); ctx.restore();
       ctx.strokeStyle = open ? '#FFF6D8' : '#5A6577'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(0, -tile * 0.05, tile * (0.17 + pulse * 0.03), time * 1.8, time * 1.8 + Math.PI * 1.6); ctx.stroke();
       if (!open) {
@@ -678,6 +679,11 @@ function drawMechanism(ctx, sx, sy, tile, run, x, y, time) {
     }
     case T.CHEST: {
       const open = run.chestsOpen.has(x + ',' + y);
+      if (!open) {
+        const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, tile * 0.85);
+        cg.addColorStop(0, 'rgba(255,210,63,.55)'); cg.addColorStop(1, 'rgba(255,210,63,0)');
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, tile * 0.85, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath(); ctx.ellipse(0, tile * 0.34, tile * 0.34, tile * 0.1, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#6B4A26'; rr(ctx, -tile * 0.34, -tile * 0.02, tile * 0.68, tile * 0.36, 4); ctx.fill();
@@ -1166,6 +1172,9 @@ MB.RenderMaze = function (canvas, run, time) {
         ctx.beginPath(); ctx.arc(sx, sy - tile * 0.06, tile * 0.52, 0, Math.PI * 2); ctx.stroke();
       }
       if (run.invuln > 0 && Math.floor(time * 14) % 2 === 0) ctx.globalAlpha = 0.45;
+      { const hg = ctx.createRadialGradient(sx, sy, 2, sx, sy, tile * 0.95);
+        hg.addColorStop(0, 'rgba(255,233,176,.5)'); hg.addColorStop(1, 'rgba(255,233,176,0)');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(sx, sy, tile * 0.95, 0, Math.PI * 2); ctx.fill(); }
       MB.drawFigure(ctx, sx, sy, tile * 1.28, run.skin, run.player.dir, run.player.walk, time);
       ctx.globalAlpha = 1;
       // objective compass shimmer
