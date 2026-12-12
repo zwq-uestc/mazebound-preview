@@ -836,3 +836,9 @@ body{font-size:calc(13px * var(--font-scale))}
  #0B1320;
  background-size:auto,auto,auto,46px 46px,73px 73px,auto;
  background-position:0 0,0 0,0 0,0 0,23px 31px,0 0}
+.lobby-atlas-row{display:grid;grid-template-columns:190px 1fr 190px;gap:10px;align-items:stretch;padding:0 14px}
+.lobby-side-cards{display:grid;grid-template-rows:repeat(4,1fr);gap:8px}
+.world-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+ padding:9px 11px;border-radius:12px;background:rgba(17,27,39,.92);border:1px solid;color:var(--text);cursor:pointer}
+.world-card b{font-size:13px}.world-card small{font-size:10.5px;color:var(--muted);line-height:1.35}
+.hud-head-chips{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0;padding:0 10px}
