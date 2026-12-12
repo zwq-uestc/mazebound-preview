@@ -130,6 +130,7 @@ MB.UI = (function () {
     }
     if (screen === 'atlas') screen = 'campaign';
     currentScreen = screen; screenOpts = opts;
+    document.body.classList.remove('in-game');
     MB.G.screen = screen;
     renderNav(); refreshTop();
     const el = $('#screen');
@@ -1035,189 +1036,144 @@ MB.UI = (function () {
   }
 
   /* ---------------- Game screen / HUD ---------------- */
+  function fitStage() {
+    const stage = document.querySelector('.exp-stage');
+    if (!stage) return;
+    const k = Math.min(window.innerWidth / 1912, window.innerHeight / 909);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  }
   function enterGame() {
     currentScreen = 'game'; MB.G.screen = 'game';
+    document.body.classList.add('in-game');
     renderNav(); refreshTop();
     const run = MB.G.run;
     const save = MB.G.save;
+    const xpPct = Math.min(100, Math.round(save.xp / (save.level * 120) * 100));
+    const bagTotal = MB.ITEMS.reduce((a, i) => a + (save.items[i.id] || 0), 0);
+    const tab = (screen, label, ic, active) =>
+      '<button class="exp-tab' + (active ? ' active' : '') + '" data-action="nav" data-screen="' +
+      screen + '">' + icon(ic, active ? '#2DD4BF' : '#FFD23F', 17) + label + '</button>';
+    const stat = (ic, label, id, val) =>
+      '<div class="exp-stat">' + icon(ic, '#FFD23F', 21) + '<small>' + label +
+      '</small><b id="' + id + '">' + val + '</b></div>';
     $('#screen').innerHTML =
-      '<div class="game-layout">' +
-        '<header class="panel hud-top">' +
-          '<span style="color:' + run.world.accent + '">' + icon('atlas', run.world.accent, 30) + '</span>' +
-          '<div class="hud-title"><h2>' + esc(run.title) + '</h2><p>' + esc(run.subtitle) +
-            ' · ' + run.cfg.difficulty.name + ' · seed ' + esc(run.cfg.seed) + '</p></div>' +
-          '<div class="hud-head-chips">' +
-            [['door','#FFE9B0',run.world.name],['gem','#FF8FA3',Object.keys(save.relics).length+'/'+MB.RELICS.length+' relics'],
-             ['trophy','#FFD166',Object.keys(save.achievements).length+'/'+MB.ACHIEVEMENTS.length+' honours'],
-             ['atlas','#E8C98A',save.resources.shards+'/'+MB.WORLDS.length+' shards'],
-             ['star','#FFE9B0',MB.totalStars(save)+'/144 stars'],
-             ['coin','#FFD166',save.resources.gold+' gold'],['gem','#58D6D0',save.resources.crystals+' crystals'],
-             ['compass','#7BC47F','Explorer Lv.'+save.level],['phase','#9C7CFF','Space = phase shift'],
-             ['map','#58A6D6',run.maze.w+'×'+run.maze.h+' maze']]
-            .map(function(l){return '<span class="strip-chip" style="color:'+l[1]+'">'+icon(l[0],l[1],15)+esc(l[2])+'</span>';}).join('') +
-          '</div>' +
-          '<div class="hud-stats">' +
-            hudStat('Time', 'hud-time', '00:00') + hudStat('Steps', 'hud-steps', '0') +
-            hudStat('Score', 'hud-score', '0') + hudStat('Explored', 'hud-explore', '0%') +
-            hudStat('Secrets', 'hud-secrets', '0') +
-            '<div class="hud-stat"><span>Stability</span><strong id="hud-stability">100</strong>' +
-              '<div class="stability-bar" id="stability-bar"><span style="width:100%"></span></div></div>' +
-            '<button class="icon-btn" data-action="pause" title="Pause (Esc)">' + icon('pause') + '</button>' +
-            '<button class="icon-btn" data-action="restart" title="Restart run">' + icon('refresh') + '</button>' +
-            '<button class="icon-btn" data-action="quit-run" title="Return to Observatory">' + icon('home') + '</button>' +
-          '</div></header>' +
-        '<div class="game-main">' +
-          '<aside class="hud-side">' +
-            (save.settings.minimap ?
-              '<section class="panel"><h3>' + icon('map') + 'Live Map · <span id="map-layer">Material</span></h3>' +
-              '<canvas id="minimap" width="440" height="440" title="Click for the full map"></canvas>' +
-              '<div class="map-tools">' +
-                '<button class="btn small ghost" data-action="map-layer">Layer</button>' +
-                '<button class="btn small ghost" data-action="map-zoom" data-delta="0.25">＋</button>' +
-                '<button class="btn small ghost" data-action="map-zoom" data-delta="-0.25">−</button>' +
-                '<button class="btn small ghost" data-action="full-map">Full</button>' +
-              '</div></section>' : '') +
-            '<section class="panel"><h3>' + icon('compass') + 'Exploration</h3><div id="hud-explore-card"></div></section>' +
-            '<section class="panel"><h3>' + icon('rune') + 'World Law</h3>' +
-              '<canvas id="law-art" width="460" height="90" class="panel-art"></canvas>' +
-              '<p style="margin:0;line-height:1.45;color:#D6E0EC;font-size:11.5px">' + esc(run.world.law) + '</p>' +
-              '<div class="legend">' +
-                [['door','Exit','#FFE9B0'],['key','Key','#E8C98A'],['chest','Chest','#FF9A5C'],
-                 ['rune','Rune','#9C7CFF'],['portal','Portal','#58D6D0'],['gem','Relic','#FF8FA3'],
-                 ['trap','Trap','#E56B65'],['phase','Phase','#B8A2FF'],['coin','Gold','#FFD166'],
-                 ['eye','Secret','#7BC47F']].map(function (l) {
-                   return '<span style="color:' + l[2] + '">' + icon(l[0], l[2], 13) + l[1] + '</span>';
-                 }).join('') +
-              '</div></section>' +
-            '<section class="panel"><h3>' + icon('shield') + 'Guardians & Wildlife</h3>' +
-              '<div class="gallery" id="hud-enemies"></div>' +
-              '<p class="extra-text">Guardians patrol, watch, chase and guard. ' +
-              'Critters are harmless — spot them to fill the Codex. ' +
-              'Phase walls stop guardians too: shift realm to break a chase, ' +
-              'or drop a marker and take the long way round.</p></section>' +
-          '</aside>' +
-          '<section class="maze-stage" id="maze-stage">' +
-            '<canvas id="maze-canvas" aria-label="Maze play area"></canvas>' +
-            '<div class="phase-badge" id="phase-badge">' + icon('phase', null, 16) +
-              '<span id="phase-label">MATERIAL REALM</span></div>' +
-            '<div class="tutorial-banner" id="tutorial-banner" hidden></div>' +
-          '</section>' +
-          '<aside class="hud-side">' +
-            '<section class="panel"><h3>' + icon('door') + 'Objective</h3>' +
-              '<div class="objective-art">' + MB.ItemGlyph('door', 4, 7) +
-              '<div><p class="objective-main" id="hud-objective" style="margin:0"></p>' +
-              '<p class="small" style="color:var(--cyan);margin:4px 0 0" id="hud-optional"></p></div></div>' +
-              '<div class="progress-rings" id="hud-rings"></div>' +
-              '<div class="icon-strip">' + MB.WORLDS.map(function (w) {
-                return '<span title="' + esc(w.name) + '">' +
-                  icon(MB.worldUnlocked(save, w.id) ? 'door' : 'lock', w.accent, 17) + '</span>';
-              }).join('') +
-              [['star','#FFD166'],['gem','#FF8FA3'],['coin','#E8C98A'],['trophy','#FFD166'],
-               ['heart','#FF8FA3'],['shield','#58A6D6'],['key','#E8C98A'],['rune','#9C7CFF'],
-               ['portal','#58D6D0'],['chest','#FF9A5C'],['eye','#7BC47F'],['compass','#7BC47F']]
-              .map(function (l) { return '<span>' + icon(l[0], l[1], 17) + '</span>'; }).join('') +
-              [['star','Stars','#FFD166'],['gem','Relics','#FF8FA3'],['trophy','Medals','#FFD166'],
-               ['heart','Health','#FF8FA3'],['shield','Guard','#58A6D6'],['compass','Guide','#7BC47F']]
-              .map(function (l) {
-                return '<span class="icon-chip" style="color:' + l[2] + '">' +
-                  icon(l[0], l[2], 15) + l[1] + '</span>';
-              }).join('') +
-              '</div></section>' +
-            '<section class="panel"><h3>' + icon('gear') + 'Mechanism State</h3>' +
-              '<div class="mech-grid" id="hud-mech-grid"></div><div id="hud-mech"></div></section>' +
-            '<section class="panel"><h3>' + icon('bag') + 'Backpack</h3><div id="hud-bag"></div>' +
-              '<p class="extra-text">🧭 Compass · lantern · trap · chalk below</p></section>' +
-            '<section class="panel"><h3>' + icon('list') + 'Expedition Log</h3>' +
-              '<div class="log-list" id="hud-log"></div>' +
-              '<p class="extra-text">Every key, gate, secret and sighting is written here. ' +
-              'The log is your memory of the run — check it before you spend a hint.</p></section>' +
-          '</aside>' +
+      '<div class="exp-stage">' +
+      /* top bar */
+      '<button class="exp-logo" data-action="nav" data-screen="lobby" title="Return to the Observatory">' +
+        '<svg class="mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#FFD23F" stroke-width="1.6"/>' +
+        '<path d="M20 6 L34 20 L20 34 L6 20 Z" fill="none" stroke="#FFE873" stroke-width="1.8"/>' +
+        '<path d="M20 12 V28 M12 20 H28" stroke="#2DD4BF" stroke-width="1.8"/></svg>' +
+        '<span><strong>MAZEBOUND</strong><small>The Shifting Atlas · Season of Eight Worlds</small></span></button>' +
+      '<nav class="exp-tabs">' +
+        tab('continue', 'EXPEDITION', 'play', true) + tab('campaign', 'ATLAS', 'map') +
+        tab('relics', 'COLLECTION', 'gem') + tab('achievements', 'RELICS', 'trophy') +
+        tab('workshop', 'WORKSHOP', 'hammer') + tab('records', 'RECORDS', 'list') +
+      '</nav>' +
+      '<div class="exp-res" style="left:1278px">' +
+        '<button class="exp-pill" data-action="resource" data-kind="shards">' + icon('atlas', '#FFD23F', 17) +
+          'SHARDS <b>' + save.resources.shards + '</b></button>' +
+        '<button class="exp-pill" data-action="resource" data-kind="gold">' + icon('coin', '#FFD23F', 17) +
+          'GOLD <b>' + save.resources.gold.toLocaleString() + '</b></button>' +
+        '<button class="exp-pill" data-action="resource" data-kind="crystals">' + icon('gem', '#FF8FA3', 17) +
+          'CRYSTALS <b>' + save.resources.crystals + '</b></button>' +
+        '<button class="exp-round" data-action="notifications" title="Notifications">' + icon('bell', '#FFE9B0', 19) +
+          (save.notifications.length ? '<em>' + Math.min(9, save.notifications.length) + '</em>' : '') + '</button>' +
+        '<button class="exp-round" data-action="nav" data-screen="settings" title="Settings">' +
+          icon('settings', '#FFE9B0', 19) + '</button>' +
+      '</div>' +
+      /* left column */
+      '<button class="exp-panel exp-pathfinder" data-action="nav" data-screen="character">' +
+        '<img src="assets/crop-avatar.jpg" alt="">' +
+        '<span class="who"><b>' + esc(save.name) + '</b><small>Explorer Lv.' + save.level + '</small>' +
+        '<span class="exp-xp"><i style="width:' + xpPct + '%"></i></span></span>' +
+        '<span class="pct">' + xpPct + '%</span></button>' +
+      '<section class="exp-panel exp-shrine"><h3>' + esc(run.title) + '</h3>' +
+        '<p>' + esc(run.subtitle) + ' · ' + run.cfg.difficulty.name + ' · seed ' + esc(run.cfg.seed) + '</p>' +
+        '<div class="scene"><img src="assets/crop-shrine.jpg" alt="">' +
+        '<button class="play" data-action="full-map" title="Full map (M)">' + icon('play', '#0B1E3A', 18) +
+        '</button></div></section>' +
+      '<nav class="exp-menu">' +
+        [['campaign', 'World Atlas', 'map'], ['talents', 'Talent Tree', 'talent'],
+         ['relics', 'Relic Collection', 'gem'], ['achievements', 'Achievements', 'trophy']]
+        .map(m => '<button data-action="nav" data-screen="' + m[0] + '">' + icon(m[2], '#2DD4BF', 21) +
+          '<span>' + m[1] + '</span><span class="star">✦</span></button>').join('') +
+      '</nav>' +
+      '<img class="exp-globe" src="assets/crop-globe.jpg" alt="">' +
+      /* centre */
+      '<div class="exp-status">' +
+        stat('hourglass', 'RUN TIME', 'hud-time', '00:00') +
+        stat('steps', 'STEPS', 'hud-steps', '0') +
+        stat('star', 'SCORE', 'hud-score', '0') +
+        stat('compass', 'EXPLORED', 'hud-explore', '0%') +
+        stat('eye', 'SECRETS', 'hud-secrets', '0') +
+        '<div class="exp-stat wide">' + icon('leaf', '#5DFFB0', 20) +
+          '<small>STABILITY</small><b id="hud-stability">100/100</b>' +
+          '<div class="exp-stab" id="stability-bar"><span style="width:100%"></span></div></div>' +
+      '</div>' +
+      '<div class="exp-island">' +
+        '<img class="exp-island-bg" src="assets/art-0.jpg" alt="">' +
+        '<img class="exp-portal" src="assets/crop-portal.jpg" alt="">' +
+        '<section id="maze-stage"><canvas id="maze-canvas" aria-label="Maze play area"></canvas></section>' +
+        '<div class="exp-phase" id="phase-badge">' + icon('phase', '#A78BFA', 16) +
+          '<span id="phase-label">MATERIAL REALM</span></div>' +
+        '<div class="exp-tools">' +
+          '<button data-action="phase" title="Phase Shift (Space)">' + icon('phase', '#A78BFA', 20) + '</button>' +
+          '<button data-action="scan" title="Scan (Q)">' + icon('scan', '#2DD4BF', 20) + '</button>' +
+          '<button data-action="hint" title="Hint (H)">' + icon('eye', '#FFD23F', 20) + '</button>' +
+          '<button data-action="full-map" title="Map (M)">' + icon('map', '#7BC47F', 20) + '</button>' +
+          '<button data-action="pause" title="Pause (Esc)">' + icon('pause', '#FFE9B0', 20) + '</button>' +
+          '<button data-action="restart" title="Restart run">' + icon('refresh', '#FFE9B0', 20) + '</button>' +
+          '<button data-action="quit-run" title="Return to Observatory">' + icon('home', '#FFE9B0', 20) + '</button>' +
         '</div>' +
-        '<footer class="panel hud-bottom">' +
-          abilityBtn('phase', 'phase', 'Phase Shift', 'Space', true) +
-          abilityBtn('interact', 'key', 'Interact', 'E') +
-          abilityBtn('scan', 'scan', 'Scan', 'Q') +
-          abilityBtn('hint', 'eye', 'Hint', 'H') +
-          abilityBtn('marker', 'marker', 'Marker', 'B') +
-          abilityBtn('full-map', 'map', 'Map', 'M') +
-          '<div class="bottom-strip">' +
-            '<span class="strip-chip" style="color:' + run.world.accent + '">' +
-              icon('atlas', run.world.accent, 15) + esc(run.world.name) + '</span>' +
-            '<span class="strip-chip" style="color:#FFD166">' + icon('star', '#FFD166', 15) +
-              MB.totalStars(save) + ' stars</span>' +
-            '<span class="strip-chip" style="color:#58D6D0">' + icon('gem', '#58D6D0', 15) +
-              save.resources.crystals + ' crystals</span>' +
-            '<span class="strip-chip" style="color:#E8C98A">' + icon('coin', '#E8C98A', 15) +
-              save.resources.gold + ' gold</span>' +
-            '<span class="strip-chip" style="color:#FF8FA3">' + icon('heart', '#FF8FA3', 15) +
-              esc(run.cfg.difficulty.name) + '</span>' +
-            '<span class="strip-chip" style="color:#FF8FA3">' + icon('gem', '#FF8FA3', 15) +
-              Object.keys(save.relics).length + '/' + MB.RELICS.length + ' relics</span>' +
-            '<span class="strip-chip" style="color:#FFD166">' + icon('trophy', '#FFD166', 15) +
-              Object.keys(save.achievements).length + '/' + MB.ACHIEVEMENTS.length + ' honours</span>' +
-            '<span class="strip-chip" style="color:#E8C98A">' + icon('atlas', '#E8C98A', 15) +
-              save.resources.shards + '/' + MB.WORLDS.length + ' shards</span>' +
-            '<span class="strip-chip" style="color:#7BC47F">' + icon('compass', '#7BC47F', 15) +
-              'Explorer Lv.' + save.level + '</span>' +
-            '<span class="strip-chip" style="color:#9C7CFF">' + icon('phase', '#9C7CFF', 15) +
-              (run.phase === 1 ? 'Echo realm' : 'Material realm') + '</span>' +
-            '<span class="strip-chip" style="color:#58D6D0">' + icon('map', '#58D6D0', 15) +
-              run.maze.w + '×' + run.maze.h + ' maze</span>' +
-            '<span class="strip-keys"><kbd class="key">WASD</kbd> move · click ground to walk · ' +
-            '<kbd class="key">Space</kbd> phase · <kbd class="key">E</kbd> interact · ' +
-            '<kbd class="key">Q</kbd> scan · <kbd class="key">H</kbd> hint · ' +
-            '<kbd class="key">M</kbd> map · <kbd class="key">F</kbd> centre</span>' +
-          '</div>' +
-          '<div class="hotbar" id="hud-hotbar"></div>' +
-        '</footer>' +
-        '<div class="footer-extra">' +
-          // Column 1: vertical world list with progress bars
-          '<section class="panel extra-col"><h3>' + icon('atlas') + 'Eight Worlds</h3>' +
-            MB.WORLDS.map(function (w) {
-              const done = MB.LEVELS.filter(l => l.world === w.id &&
-                save.levels[l.id] && save.levels[l.id].stars > 0).length;
-              return '<div class="world-row"><span style="color:' + w.accent + '">' +
-                icon(MB.worldUnlocked(save, w.id) ? 'door' : 'lock', w.accent, 15) +
-                esc(w.name) + '</span><span class="world-bar"><i style="width:' +
-                Math.round(done / 6 * 100) + '%;background:' + w.accent + '"></i></span>' +
-                '<b>' + done + '/6</b></div>';
-            }).join('') +
-            '<p class="extra-text">✦ One shard per world · 8 shards open the Eternal Door</p></section>' +
-          // Column 2: big-number collection grid, large icons
-          '<section class="panel extra-col"><h3>' + icon('gem') + 'Collection</h3>' +
-            '<div class="big-grid">' +
-            [['gem','#FF8FA3',Object.keys(save.relics).length,'/' + MB.RELICS.length + ' relics'],
-             ['trophy','#FFD166',Object.keys(save.achievements).length,'/' + MB.ACHIEVEMENTS.length + ' honours'],
-             ['star','#FFE9B0',MB.totalStars(save),'/144 stars'],
-             ['atlas','#E8C98A',save.resources.shards,'/' + MB.WORLDS.length + ' shards'],
-             ['coin','#E8C98A',save.resources.gold,'ancient gold'],
-             ['heart','#FF8FA3','Lv.' + save.level,'explorer rank']]
-            .map(function (l) {
-              return '<div class="big-cell" style="color:' + l[1] + '">' + icon(l[0], l[1], 30) +
-                '<b>' + l[2] + '</b><small>' + l[3] + '</small></div>';
-            }).join('') + '</div>' +
-            '<p class="extra-text">◆ Relics · ★ stars · ✦ shards — earned in the maze</p></section>' +
-          // Column 3: labelled run bars, text-heavy
-          '<section class="panel extra-col"><h3>' + icon('compass') + 'This Run</h3>' +
-            '<div id="extra-run"></div>' +
-            '<p class="extra-text">★ Speed · secrets · clean escape</p></section>' +
-          // Column 4: mixed-size mechanism mosaic + names
-          '<section class="panel extra-col"><h3>' + icon('spark') + 'Mechanisms</h3>' +
-            '<div class="mosaic">' +
-            [['door','#FFE9B0',34],['key','#E8C98A',18],['chest','#FF9A5C',24],['rune','#9C7CFF',18],
-             ['portal','#58D6D0',30],['gem','#FF8FA3',18],['trap','#E56B65',24],['phase','#B8A2FF',34],
-             ['coin','#FFD166',18],['eye','#7BC47F',24],['snow','#BFEFFF',18],['wave','#58A6D6',30],
-             ['block','#C9A86A',24],['rotate','#9C7CFF',18],['shield','#58A6D6',24],['lantern','#FFD166',18]]
-            .map(function (l) {
-              return '<span class="mosaic-cell">' + icon(l[0], l[1], l[2]) + '</span>';
-            }).join('') + '</div>' +
-            '<p class="extra-text">Exit doors, sigil keys, rune nodes, portal pairs, ' +
-            'chests, traps, phase walls, ice slides, flood water, pushable blocks, ' +
-            'rotating chambers, pressure plates, secret walls, bridges, conveyors, ' +
-            'mirrors, timers, guardians and critters — twenty-four mechanisms, ' +
-            'layered a few at a time so every maze teaches something new.</p></section>' +
-        '</div>' +
+        '<div class="exp-banner" id="tutorial-banner" hidden></div>' +
+      '</div>' +
+      /* right column */
+      '<section class="exp-panel exp-right exp-objective">' +
+        '<img class="exp-objflowers" src="assets/crop-objflowers.jpg" alt="">' +
+        '<span class="ribbon">OBJECTIVE</span>' +
+        '<div class="exp-obj-row"><span class="box" id="obj-main-box"></span><span>' +
+          '<span id="hud-objective"></span><small id="hud-optional"></small></span></div>' +
+        '<div class="exp-obj-row done"><span class="box" id="obj-crystal-box">✓</span>' +
+          '<span id="obj-crystals">Collect Crystals</span></div>' +
+        '<div class="exp-obj-row"><span class="box" id="obj-exit-box"></span>' +
+          '<span>Reach the Shrine Exit</span></div>' +
+      '</section>' +
+      '<section class="exp-panel exp-right exp-mech"><h3>MECHANISM STATE</h3>' +
+        '<div class="exp-mech-grid" id="hud-mech-grid"></div></section>' +
+      '<section class="exp-panel exp-right exp-log"><h3>EXPEDITION LOG</h3>' +
+        '<div class="exp-log-list" id="hud-log"></div></section>' +
+      /* bottom row */
+      '<section class="exp-panel exp-bottom exp-worlds"><h3>EIGHT WORLDS' +
+        '<span class="count">' + save.resources.shards + '/8</span></h3><div style="margin-top:9px">' +
+        MB.WORLDS.map(function (w) {
+          const done = MB.LEVELS.filter(l => l.world === w.id &&
+            save.levels[l.id] && save.levels[l.id].stars > 0).length;
+          return '<div class="exp-world-row' + (w.id === run.world.id ? ' on' : '') + '">' +
+            icon(MB.worldUnlocked(save, w.id) ? 'door' : 'lock', w.accent, 16) +
+            esc(w.name) + '<b>' + done + '/6</b></div>';
+        }).join('') + '</div></section>' +
+      '<section class="exp-panel exp-bottom exp-collection">' +
+        '<img class="exp-crown" src="assets/crop-crown.jpg" alt=""><h3>COLLECTION</h3>' +
+        '<div class="exp-coll-grid">' +
+        [['gem', '#FF5DCE', Object.keys(save.relics).length, '/' + MB.RELICS.length + ' relics'],
+         ['trophy', '#FFD23F', Object.keys(save.achievements).length, '/' + MB.ACHIEVEMENTS.length + ' honours'],
+         ['star', '#FFE873', MB.totalStars(save), '/144 stars'],
+         ['key', '#2DD4BF', save.resources.shards, 'atlas shards'],
+         ['coin', '#FFD23F', save.resources.gold.toLocaleString(), 'gold'],
+         ['heart', '#FF5D8F', 'Lv.' + save.level, 'explorer rank']]
+        .map(c => '<div class="exp-coll-cell" style="border-color:' + c[1] +
+          ';box-shadow:0 0 16px ' + c[1] + '55,inset 0 0 18px ' + c[1] + '33">' +
+          icon(c[0], c[1], 30) + '<b>' + c[2] + '</b><small>' + c[3] + '</small></div>').join('') +
+        '</div></section>' +
+      '<section class="exp-panel exp-bottom exp-run"><h3>THIS RUN</h3>' +
+        '<div class="exp-run-rows" id="extra-run"></div></section>' +
+      '<section class="exp-panel exp-bottom exp-backpack"><h3>BACKPACK (' + bagTotal + '/96)</h3>' +
+        '<div class="exp-bag-grid" id="hud-bag"></div></section>' +
+      '<img class="exp-flowers-l" src="assets/crop-flowers-l.jpg" alt="">' +
+      '<img class="exp-flowers-r" src="assets/crop-flowers-r.jpg" alt="">' +
+      '<img class="exp-water" src="assets/crop-water.jpg" alt="">' +
       '</div>';
+    fitStage();
     sizeMazeCanvas();
     refreshHud(); refreshLog();
     if (run.cfg.level && run.cfg.level.features.teach && save.settings.tutorial)
@@ -1342,21 +1298,26 @@ MB.UI = (function () {
       }).join('') + '</div>';
     const mechGrid = $('#hud-mech-grid');
     if (mechGrid) {
+      const keysTotal = Object.keys(run.keysHeld).reduce((a, k) => a + (run.keysHeld[k] || 0), 0);
       const cells = [
-        ['door', '#FFE9B0', run.exitOpen() ? 'OPEN' : 'SEALED', 'Exit', run.exitOpen()],
-        ['key', '#E8C98A', run.doorsOpen.size + run.gatesOpen.size, 'Gates', run.gatesOpen.size > 0],
-        ['plate', '#65C8A0', run.platesLit.size, 'Plates', run.platesLit.size > 0],
-        ['eye', '#7BC47F', run.secretsOpen.size, 'Secrets', run.secretsOpen.size > 0],
-        ['phase', '#B8A2FF', run.phaseShifts, 'Shifts', run.phase === 1],
-        ['rune', '#9C7CFF', run.runesLit.size, 'Runes', run.runesLit.size > 0],
-        ['shield', '#58D6D0', run.shieldOn ? 'ON' : '—', 'Shield', run.shieldOn],
-        ['hint', '#FFD166', run.hintsUsed, 'Hints', false]
+        ['lock', '#FFB347', run.exitOpen() ? 'Open' : 'Sealed',
+         run.runesLit.size + '/' + (run.maze.objectiveRunes || 0)],
+        ['key', '#C77DFF', 'Keys', keysTotal],
+        ['plate', '#2DD4BF', 'Plates', run.platesLit.size],
+        ['phase', '#58A6D6', 'Pulses', run.phaseShifts]
       ];
       mechGrid.innerHTML = cells.map(function (c) {
-        return '<div class="mech-cell' + (c[4] ? ' on' : '') + '">' + icon(c[0], c[1], 20) +
-          '<b style="color:' + c[1] + '">' + c[2] + '</b><small>' + c[3] + '</small></div>';
+        return '<div class="exp-mech-cell" style="border-color:' + c[1] +
+          ';box-shadow:0 0 14px ' + c[1] + '44,inset 0 0 16px ' + c[1] + '26">' +
+          icon(c[0], c[1], 27) + '<small>' + c[2] + '</small><b>' + c[3] + '</b></div>';
       }).join('');
     }
+    set('obj-crystals', 'Collect Crystals (' + (run.crystals || 0) + '/3)');
+    const exitBox = document.getElementById('obj-exit-box');
+    if (exitBox) exitBox.textContent = run.exitOpen() ? '✓' : '';
+    const mainBox = document.getElementById('obj-main-box');
+    if (mainBox) mainBox.textContent =
+      (run.maze.objectiveRunes && run.runesLit.size >= run.maze.objectiveRunes) ? '✓' : '';
     const rings = $('#hud-rings');
     if (rings) {
       const runePct = run.maze.objectiveRunes ? Math.round(run.runesLit.size / run.maze.objectiveRunes * 100) : 100;
@@ -1379,9 +1340,9 @@ MB.UI = (function () {
        ['gem','#FF8FA3','Crystals',run.crystals || 0,Math.min(100, (run.crystals || 0) * 8)],
        ['heart','#FF8FA3','Stability',Math.round(run.stability),run.stability]]
       .map(function (l) {
-        return '<div class="run-row"><span style="color:' + l[1] + '">' +
+        return '<div class="exp-run-row"><span class="lab" style="color:' + l[1] + '">' +
           icon(l[0], l[1], 16) + l[2] + '</span>' +
-          '<span class="world-bar"><i style="width:' + Math.max(2, l[4]) +
+          '<span class="bar"><i style="width:' + Math.max(2, l[4]) +
           '%;background:' + l[1] + '"></i></span><b>' + l[3] + '</b></div>';
       }).join('');
     const mech = $('#hud-mech');
@@ -1397,12 +1358,15 @@ MB.UI = (function () {
         '<small>' + (run.phaseShifts || 0) + ' shifts · Space to swap</small>');
     const bag = $('#hud-bag');
     if (bag) {
-      const items = MB.ITEMS.filter(i => MB.G.save.items[i.id] > 0);
-      bag.innerHTML = items.length ? '<div class="bag-grid">' + items.slice(0, 3).map(i =>
-        '<button class="bag-tile" data-action="use-item" data-id="' + i.id + '" title="' +
-        esc(i.name + ' — ' + i.desc) + '">' + MB.ItemGlyph(i.icon, i.rarity, i.name.length) +
-        '<span>' + esc(i.name) + '</span><b>×' + MB.G.save.items[i.id] + '</b></button>').join('') + '</div>'
-        : '<p class="muted small" style="margin:0">Empty. Craft supplies in the Workshop.</p>';
+      const owned = MB.ITEMS.filter(i => MB.G.save.items[i.id] > 0);
+      const shown = owned.slice(0, 8);
+      while (shown.length < 8) shown.push(null);
+      bag.innerHTML = shown.map(i => i
+        ? '<button class="exp-bag-tile" data-action="use-item" data-id="' + i.id + '" title="' +
+          esc(i.name + ' — ' + i.desc) + '">' + MB.ItemGlyph(i.icon, i.rarity, i.name.length) +
+          '<b>×' + MB.G.save.items[i.id] + '</b><small>' + esc(i.name) + '</small></button>'
+        : '<div class="exp-bag-tile" style="opacity:.45">' + icon('bag', '#58A6D6', 30) +
+          '<b>—</b><small>empty slot</small></div>').join('');
     }
     const hotbar = $('#hud-hotbar');
     if (hotbar) hotbar.innerHTML = MB.G.save.hotbar.map(function (id, i) {
@@ -1509,7 +1473,7 @@ MB.UI = (function () {
   function refreshLog() {
     const el = $('#hud-log');
     if (!el || !MB.G.run) return;
-    el.innerHTML = MB.G.run.log.map(l =>
+    el.innerHTML = MB.G.run.log.slice(-4).reverse().map(l =>
       '<div><time>' + MB.formatTime(l.at) + '</time>' + esc(l.text) + '</div>').join('');
   }
   function tutorialHint(stage) {
@@ -2308,7 +2272,7 @@ MB.UI = (function () {
       if (document.hidden) { MB.G.keysDown = {}; MB.snapshotRun(); MB.storeSave(); }
     });
     window.addEventListener('resize', function () {
-      sizeAtlas(); sizeMazeCanvas();
+      sizeAtlas(); fitStage(); sizeMazeCanvas();
     });
     // maze canvas clicks: adjacent step or explored pathfinding
     document.addEventListener('mousedown', function (e) {

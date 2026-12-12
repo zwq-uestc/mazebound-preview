@@ -314,16 +314,22 @@ MB.Particles = {
 
 function drawFloorTile(ctx, sx, sy, tile, world, x, y, echo) {
   const h = MB.tileHash(x, y, 7);
-  ctx.fillStyle = shade(h < 0.5 ? '#14532D' : '#166534', 22);
-  if (echo) ctx.fillStyle = shade(world.floor, 26);
+  const baseGrad = ctx.createLinearGradient(sx, sy, sx, sy + tile);
+  if (echo) { baseGrad.addColorStop(0, shade(world.floor, 62)); baseGrad.addColorStop(1, shade(world.floor, 30)); }
+  else if (world.id === 'verdant') {
+    baseGrad.addColorStop(0, h < 0.5 ? '#A3C614' : '#84CC16');
+    baseGrad.addColorStop(1, h < 0.5 ? '#65A30D' : '#4D7C0F');
+  } else { baseGrad.addColorStop(0, shade(world.floor, 58)); baseGrad.addColorStop(1, shade(world.floor, 26)); }
+  ctx.fillStyle = baseGrad;
   ctx.fillRect(sx, sy, tile + 1, tile + 1);
   // warm centre glow marks walkable ground
   const fg = ctx.createRadialGradient(sx + tile / 2, sy + tile / 2, 2,
     sx + tile / 2, sy + tile / 2, tile * 0.72);
-  fg.addColorStop(0, 'rgba(255,240,200,.20)');
+  fg.addColorStop(0, 'rgba(255,246,190,.55)');
+  fg.addColorStop(0.55, 'rgba(255,240,160,.18)');
   fg.addColorStop(1, 'rgba(255,240,200,0)');
   ctx.fillStyle = fg; ctx.fillRect(sx, sy, tile + 1, tile + 1);
-  ctx.strokeStyle = 'rgba(255,246,216,.38)'; ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(255,252,220,.65)'; ctx.lineWidth = 1.6;
   ctx.strokeRect(sx + 0.7, sy + 0.7, tile - 1.4, tile - 1.4);
   // stone seams / variant marks
   ctx.strokeStyle = 'rgba(255,255,255,.05)';
@@ -354,7 +360,16 @@ function drawFloorTile(ctx, sx, sy, tile, world, x, y, echo) {
         ctx.beginPath(); ctx.moveTo(0, 0);
         ctx.quadraticCurveTo(i * tile * 0.08, -tile * 0.16, i * tile * 0.14, -tile * 0.26); ctx.stroke();
       }
-      ctx.fillStyle = '#B8E986'; ctx.beginPath(); ctx.arc(0, -tile * 0.28, 2.2, 0, Math.PI * 2); ctx.fill();
+      const fcols = ['#FF5D8F', '#FFD23F', '#58D6D0', '#C77DFF', '#FF9A5C'];
+      const fc = fcols[Math.floor(dh * 50) % fcols.length];
+      ctx.fillStyle = fc;
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * tile * 0.09, -tile * 0.3 + Math.sin(a) * tile * 0.09, tile * 0.075, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#FFF6D8'; ctx.beginPath(); ctx.arc(0, -tile * 0.3, tile * 0.06, 0, Math.PI * 2); ctx.fill();
     } else if (world.id === 'clockwork') {
       ctx.strokeStyle = '#8A6A3A'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, -tile * 0.1, tile * 0.13, 0, Math.PI * 2); ctx.stroke();
@@ -432,12 +447,12 @@ function drawWallTile(ctx, sx, sy, tile, world, x, y, belowOpen, echo, ghost) {
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.32;
   // front face — walls are far darker than walkable floor, unmistakably solid
-  ctx.fillStyle = '#14532D';
+  ctx.fillStyle = '#052E16';
   ctx.fillRect(sx, sy + tile - lift, tile + 1, lift + 1);
   // top face
   const topGrad = ctx.createLinearGradient(sx, sy - lift, sx, sy + tile - lift);
-  topGrad.addColorStop(0, '#22C55E');
-  topGrad.addColorStop(1, '#15803D');
+  topGrad.addColorStop(0, '#16A34A');
+  topGrad.addColorStop(1, '#14532D');
   ctx.fillStyle = topGrad;
   ctx.fillRect(sx, sy - lift + tile * 0.34, tile + 1, tile - tile * 0.34 + 1);
   // diagonal hatch on the top face: blocked, do not walk
@@ -445,7 +460,7 @@ function drawWallTile(ctx, sx, sy, tile, world, x, y, belowOpen, echo, ghost) {
   ctx.beginPath();
   ctx.rect(sx, sy - lift + tile * 0.34, tile, tile - tile * 0.34);
   ctx.clip();
-  ctx.strokeStyle = 'rgba(0,0,0,.34)'; ctx.lineWidth = 2.2;
+  ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 2.2;
   for (let d = -1; d < 3; d++) {
     ctx.beginPath();
     ctx.moveTo(sx + d * tile * 0.5, sy + tile - lift);
@@ -453,6 +468,27 @@ function drawWallTile(ctx, sx, sy, tile, world, x, y, belowOpen, echo, ghost) {
     ctx.stroke();
   }
   ctx.restore();
+  // moss speckles and tiny flowers on the wall top
+  for (let i = 0; i < 7; i++) {
+    const mh = MB.tileHash(x * 7 + i, y * 5 + i, 41);
+    ctx.fillStyle = mh < 0.55 ? 'rgba(187,247,208,.5)' : 'rgba(20,83,45,.55)';
+    ctx.beginPath();
+    ctx.arc(sx + tile * (0.1 + mh * 0.8), sy - lift + tile * (0.42 + ((mh * 13) % 0.5)),
+      1.6 + mh * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (h > 0.45) {
+    const fcols = ['#FF5D8F', '#FFD23F', '#C77DFF', '#58D6D0'];
+    ctx.fillStyle = fcols[Math.floor(h * 40) % fcols.length];
+    const fx = sx + tile * (0.2 + h * 0.6), fy = sy - lift + tile * 0.52;
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5;
+      ctx.beginPath();
+      ctx.arc(fx + Math.cos(a) * tile * 0.07, fy + Math.sin(a) * tile * 0.07, tile * 0.06, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#FFF6D8'; ctx.beginPath(); ctx.arc(fx, fy, tile * 0.05, 0, Math.PI * 2); ctx.fill();
+  }
   // heavy dark outline separates wall from floor at a glance
   ctx.strokeStyle = 'rgba(2,5,10,.85)'; ctx.lineWidth = 2.6;
   ctx.strokeRect(sx + 1.3, sy - lift + tile * 0.34 + 1.3, tile - 2.6, tile - tile * 0.34 - 2.6);
@@ -916,7 +952,7 @@ MB.RenderMaze = function (canvas, run, time) {
       // unknown ground is patterned, never blank: cartographer's hatch,
       // world-tinted mist, colourful motes and faint landmark silhouettes
       const uh = MB.tileHash(x, y, 55);
-      ctx.fillStyle = echo ? '#4C1D95' : shade('#0F2A3A', 8 + Math.floor(uh * 18));
+      ctx.fillStyle = echo ? '#4C1D95' : shade('#123B5C', Math.floor(uh * 26));
       ctx.fillRect(sx, sy, tile + 1, tile + 1);
       ctx.strokeStyle = 'rgba(132,150,170,.14)'; ctx.lineWidth = 1;
       ctx.strokeRect(sx + 0.5, sy + 0.5, tile - 1, tile - 1);
@@ -933,7 +969,7 @@ MB.RenderMaze = function (canvas, run, time) {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (uh < 0.85) {
-        ctx.fillStyle = 'rgba(201,184,255,.42)';
+        ctx.fillStyle = 'rgba(216,200,255,.62)';
         ctx.font = Math.round(tile * 0.42) + 'px Georgia,serif'; ctx.textAlign = 'center';
         ctx.fillText(['✦', '◆', '✿', '☾', '✧'][Math.floor(uh * 40) % 5],
           sx + tile / 2, sy + tile * 0.68);
@@ -976,6 +1012,30 @@ MB.RenderMaze = function (canvas, run, time) {
       ctx.fillStyle = 'rgba(20,8,8,.72)'; ctx.fillRect(sx, sy, tile, tile);
     }
   }
+  // golden light-path through explored walkable ground (design motif)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,210,63,.75)'; ctx.lineWidth = Math.max(2, tile * 0.07);
+  ctx.shadowColor = 'rgba(255,210,63,.95)'; ctx.shadowBlur = tile * 0.32;
+  ctx.lineCap = 'round';
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const k = x + ',' + y;
+    if (!explored.has(k)) continue;
+    const t = maze.grid[y][x];
+    if (t === T.WALL || t === T.SECRET || t === T.VOID) continue;
+    const [sx, sy] = toScreen(x + 0.5, y + 0.5);
+    [[1, 0], [0, 1]].forEach(function (d) {
+      const nx = x + d[0], ny = y + d[1];
+      if (nx > maze.w - 1 || ny > maze.h - 1) return;
+      if (!explored.has(nx + ',' + ny)) return;
+      const nt = maze.grid[ny][nx];
+      if (nt === T.WALL || nt === T.SECRET || nt === T.VOID) return;
+      const [ex, ey] = toScreen(nx + 0.5, ny + 0.5);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    });
+    ctx.fillStyle = 'rgba(255,233,176,.9)';
+    ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.8, tile * 0.055), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
   // coins
   maze.coins.forEach(function (c) {
     const k = c[0] + ',' + c[1];
@@ -1137,7 +1197,7 @@ MB.RenderMaze = function (canvas, run, time) {
       const k = x + ',' + y;
       if (!explored.has(k) || run.visible.has(k)) continue;
       const [sx, sy] = toScreen(x, y);
-      ctx.fillStyle = 'rgba(4,7,14,.17)';
+      ctx.fillStyle = 'rgba(4,7,14,.08)';
       ctx.fillRect(sx, sy - tile * 0.34, tile + 1, tile * 1.34 + 1);
     }
   }
@@ -1158,7 +1218,7 @@ MB.RenderMaze = function (canvas, run, time) {
   }
   // vignette + danger pulse
   const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.25)');
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.12)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   if (run.dangerPulse > 0) {
     ctx.fillStyle = 'rgba(229,60,50,' + run.dangerPulse * 0.16 + ')';
