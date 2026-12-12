@@ -225,3 +225,15 @@ body.in-game #screen{position:fixed;inset:0;overflow:hidden;padding:0!important;
   color:#1E0A45;text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}
 .exp-run h3{margin-left:0}
 .exp-island::before{box-shadow:0 0 80px rgba(255,93,207,.35)}
+
+.exp-vine{position:absolute;top:268px;width:104px;height:300px;object-fit:cover;z-index:1;pointer-events:none;opacity:.92;
+  -webkit-mask-image:radial-gradient(74% 78% at 50% 50%,#000 52%,transparent 95%);
+          mask-image:radial-gradient(74% 78% at 50% 50%,#000 52%,transparent 95%)}
+.exp-vine-l{left:-18px}.exp-vine-r{right:-18px}
+.exp-isle{position:absolute;top:318px;width:236px;height:228px;object-fit:cover;z-index:1;pointer-events:none;opacity:.95;
+  -webkit-mask-image:radial-gradient(72% 74% at 50% 48%,#000 52%,transparent 95%);
+          mask-image:radial-gradient(72% 74% at 50% 48%,#000 52%,transparent 95%)}
+.exp-isle-l{left:330px}.exp-isle-r{left:1346px}
+
+.exp-right,.exp-pathfinder,.exp-shrine,.exp-menu{z-index:3}
+.exp-worlds .count{margin-left:8px}
