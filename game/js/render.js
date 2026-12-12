@@ -317,8 +317,8 @@ function drawFloorTile(ctx, sx, sy, tile, world, x, y, echo) {
   const baseGrad = ctx.createLinearGradient(sx, sy, sx, sy + tile);
   if (echo) { baseGrad.addColorStop(0, shade(world.floor, 62)); baseGrad.addColorStop(1, shade(world.floor, 30)); }
   else if (world.id === 'verdant') {
-    baseGrad.addColorStop(0, h < 0.5 ? '#A3C614' : '#84CC16');
-    baseGrad.addColorStop(1, h < 0.5 ? '#65A30D' : '#4D7C0F');
+    baseGrad.addColorStop(0, h < 0.5 ? '#BEF264' : '#A3E635');
+    baseGrad.addColorStop(1, h < 0.5 ? '#84CC16' : '#65A30D');
   } else { baseGrad.addColorStop(0, shade(world.floor, 58)); baseGrad.addColorStop(1, shade(world.floor, 26)); }
   ctx.fillStyle = baseGrad;
   ctx.fillRect(sx, sy, tile + 1, tile + 1);
@@ -969,8 +969,8 @@ MB.RenderMaze = function (canvas, run, time) {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (uh < 0.85) {
-        ctx.fillStyle = 'rgba(216,200,255,.62)';
-        ctx.font = Math.round(tile * 0.42) + 'px Georgia,serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(216,200,255,.85)';
+        ctx.font = Math.round(tile * 0.52) + 'px Georgia,serif'; ctx.textAlign = 'center';
         ctx.fillText(['✦', '◆', '✿', '☾', '✧'][Math.floor(uh * 40) % 5],
           sx + tile / 2, sy + tile * 0.68);
       }
@@ -1166,7 +1166,7 @@ MB.RenderMaze = function (canvas, run, time) {
         ctx.beginPath(); ctx.arc(sx, sy - tile * 0.06, tile * 0.52, 0, Math.PI * 2); ctx.stroke();
       }
       if (run.invuln > 0 && Math.floor(time * 14) % 2 === 0) ctx.globalAlpha = 0.45;
-      MB.drawFigure(ctx, sx, sy, tile * 0.98, run.skin, run.player.dir, run.player.walk, time);
+      MB.drawFigure(ctx, sx, sy, tile * 1.28, run.skin, run.player.dir, run.player.walk, time);
       ctx.globalAlpha = 1;
       // objective compass shimmer
       if (run.compassUntil > time && run.objectivePos) {

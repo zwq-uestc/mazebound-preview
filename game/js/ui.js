@@ -1140,7 +1140,9 @@ MB.UI = (function () {
       '</section>' +
       '<section class="exp-panel exp-right exp-mech"><h3>MECHANISM STATE</h3>' +
         '<div class="exp-mech-grid" id="hud-mech-grid"></div></section>' +
-      '<section class="exp-panel exp-right exp-log"><h3>EXPEDITION LOG</h3>' +
+      '<section class="exp-panel exp-right exp-log">' +
+        '<img class="exp-feather" src="assets/crop-feather.jpg" alt="">' +
+        '<h3>EXPEDITION LOG</h3>' +
         '<div class="exp-log-list" id="hud-log"></div></section>' +
       /* bottom row */
       '<section class="exp-panel exp-bottom exp-worlds"><h3>EIGHT WORLDS' +
@@ -1169,6 +1171,9 @@ MB.UI = (function () {
         '<div class="exp-run-rows" id="extra-run"></div></section>' +
       '<section class="exp-panel exp-bottom exp-backpack"><h3>BACKPACK (' + bagTotal + '/96)</h3>' +
         '<div class="exp-bag-grid" id="hud-bag"></div></section>' +
+      '<img class="exp-fall exp-fall-l" src="assets/crop-fall-l.jpg" alt="">' +
+      '<img class="exp-fall exp-fall-r" src="assets/crop-fall-r.jpg" alt="">' +
+      '<img class="exp-flowers-mid" src="assets/crop-flowers-mid.jpg" alt="">' +
       '<img class="exp-flowers-l" src="assets/crop-flowers-l.jpg" alt="">' +
       '<img class="exp-flowers-r" src="assets/crop-flowers-r.jpg" alt="">' +
       '<img class="exp-water" src="assets/crop-water.jpg" alt="">' +
