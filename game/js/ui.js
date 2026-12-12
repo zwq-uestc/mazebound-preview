@@ -1126,8 +1126,7 @@ MB.UI = (function () {
             '<section class="panel"><h3>' + icon('gear') + 'Mechanism State</h3>' +
               '<div class="mech-grid" id="hud-mech-grid"></div><div id="hud-mech"></div></section>' +
             '<section class="panel"><h3>' + icon('bag') + 'Backpack</h3><div id="hud-bag"></div>' +
-              '<p class="extra-text">Compass, lantern, repair kit, trap, chalk and atlas ride in the hotbar below. ' +
-              'Keys, runes and relics found in the maze are carried here until the exit.</p></section>' +
+              '<p class="extra-text">🧭 Compass · lantern · trap · chalk below</p></section>' +
             '<section class="panel"><h3>' + icon('list') + 'Expedition Log</h3>' +
               '<div class="log-list" id="hud-log"></div>' +
               '<p class="extra-text">Every key, gate, secret and sighting is written here. ' +
@@ -1183,11 +1182,7 @@ MB.UI = (function () {
                 Math.round(done / 6 * 100) + '%;background:' + w.accent + '"></i></span>' +
                 '<b>' + done + '/6</b></div>';
             }).join('') +
-            '<p class="extra-text">One shard per world. Eight shards open the Eternal Door. ' +
-            'Each world teaches a new law: phase walls in the ruins, timed gates in the citadel, ' +
-            'ice in the vault, floodwater in the depths, darkness in the archive, rotation in the ' +
-            'observatory, living hedges in the garden, and every law at once in the nexus. ' +
-            'Clear all six levels of a world to claim its shard and face its guardian.</p></section>' +
+            '<p class="extra-text">✦ One shard per world · 8 shards open the Eternal Door</p></section>' +
           // Column 2: big-number collection grid, large icons
           '<section class="panel extra-col"><h3>' + icon('gem') + 'Collection</h3>' +
             '<div class="big-grid">' +
@@ -1201,18 +1196,11 @@ MB.UI = (function () {
               return '<div class="big-cell" style="color:' + l[1] + '">' + icon(l[0], l[1], 30) +
                 '<b>' + l[2] + '</b><small>' + l[3] + '</small></div>';
             }).join('') + '</div>' +
-            '<p class="extra-text">Relics bend the rules of every run. Achievements mark ' +
-            'the road you have already walked, stars open the deeper atlas, and shards ' +
-            'are the only keys the Eternal Door accepts. Nothing here is bought — ' +
-            'everything is earned inside the maze, one escape at a time.</p></section>' +
+            '<p class="extra-text">◆ Relics · ★ stars · ✦ shards — earned in the maze</p></section>' +
           // Column 3: labelled run bars, text-heavy
           '<section class="panel extra-col"><h3>' + icon('compass') + 'This Run</h3>' +
             '<div id="extra-run"></div>' +
-            '<p class="extra-text">Scored on speed, secrets and a clean escape. ' +
-            'Stability drains as the maze shifts; sanctuaries restore it. ' +
-            'Steps, time, score, gold and crystals update live as you move. ' +
-            'A clean escape with no damage and every secret found earns the full ' +
-            'three stars; hints and markers cost score but never block the exit.</p></section>' +
+            '<p class="extra-text">★ Speed · secrets · clean escape</p></section>' +
           // Column 4: mixed-size mechanism mosaic + names
           '<section class="panel extra-col"><h3>' + icon('spark') + 'Mechanisms</h3>' +
             '<div class="mosaic">' +
