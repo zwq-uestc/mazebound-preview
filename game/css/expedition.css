@@ -310,3 +310,6 @@ body:not(.in-game) .empty-state,body:not(.in-game) .empty{
 .exp-run-bar i{box-shadow:0 0 10px currentColor}
 .exp-world-row{border-bottom:1px solid rgba(255,210,63,.14)}
 .exp-world-row:last-child{border-bottom:none}
+.exp-tab.active{box-shadow:0 0 18px rgba(45,212,191,.55),inset 0 0 14px rgba(45,212,191,.35)}
+.exp-res{box-shadow:0 0 12px rgba(255,210,63,.22),inset 0 1px 0 rgba(255,233,176,.35)}
+.exp-stat .ic,.exp-stat svg{filter:drop-shadow(0 0 6px rgba(255,210,63,.8))}
